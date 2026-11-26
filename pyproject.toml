@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hireverse-backend"
+version = "0.1.0"
+description = "VR mock interview API with Supabase persistence and Unity integration"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "pydantic>=2.10,<3",
+    "python-dotenv>=1,<2",
+    "httpx>=0.28,<1",
+    "python-multipart>=0.0.20,<1",
+]
+
+[project.optional-dependencies]
+audio = ["faster-whisper>=1.1,<2", "edge-tts>=7,<8"]
+realtime = [
+    "livekit-agents==1.8.13",
+    "livekit-plugins-deepgram==1.8.13",
+    "livekit-plugins-silero==1.8.13",
+    "livekit-api>=1.2.3,<2",
+]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["static/*"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [".tools", ".bootstrap", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

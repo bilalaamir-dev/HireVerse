@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hireverse voice interview</title>
+  <link rel="stylesheet" href="/voice-assets/voice.css">
+</head>
+<body>
+  <main>
+    <h1>Hireverse voice interview</h1>
+    <p>Speak with the interviewer through a LiveKit room. Your answers and report are saved.</p>
+    <p id="status" role="status" aria-live="polite">Checking voice configuration…</p>
+    <form id="start-form">
+      <label>Job role <input id="role" value="Backend Developer" required maxlength="150"></label>
+      <label>Level <input id="level" value="junior" required maxlength="80"></label>
+      <label>Main questions <input id="count" type="number" value="3" min="1" max="20" required></label>
+      <button id="start" type="submit">Start voice interview</button>
+    </form>
+    <section>
+      <label>Interview ID <input id="interview-id" autocomplete="off" placeholder="Saved interview UUID"></label>
+      <div class="actions">
+        <button id="resume" type="button">Resume interview</button>
+        <button id="disconnect" type="button" disabled>Disconnect</button>
+        <button id="repeat" type="button" disabled>Repeat question</button>
+        <button id="audio" type="button">Enable speaker audio</button>
+        <button id="report-button" type="button">Show saved report</button>
+      </div>
+    </section>
+    <section><h2>Question</h2><p id="question">Your first question will appear here.</p></section>
+    <section><h2>Your answer</h2><p id="transcript"></p><p id="feedback"></p></section>
+    <section><h2>Report</h2><pre id="report"></pre></section>
+    <p id="error" role="alert"></p>
+    <div id="remote-audio"></div>
+    <p class="note">Allow microphone access and keep the interview worker running. Use localhost or HTTPS.</p>
+  </main>
+  <script type="module" src="/voice-assets/voice.mjs"></script>
+</body>
+</html>

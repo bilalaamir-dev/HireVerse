@@ -1,0 +1,11 @@
+.env
+.venv/
+.bootstrap/
+.tools/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.wav
+*.mp3
+*.egg-info/
