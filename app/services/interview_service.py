@@ -86,5 +86,13 @@ class InterviewService:
             return session.summary
         session.summary = await self.ai.summarize(session)
         session.updated_at = utcnow()
-        await self.repository.save(session, stored.revision)
+        try:
+            await self.repository.save(session, stored.revision)
+        except InterviewConflict:
+            # Concurrent report generation may have already saved a valid report.
+            # Return that authoritative result, never the losing model response.
+            winner = (await self.repository.get(interview_id)).session
+            if winner.status == "completed" and winner.summary is not None:
+                return winner.summary
+            raise
         return session.summary

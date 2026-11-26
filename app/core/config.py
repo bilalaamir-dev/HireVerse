@@ -13,9 +13,16 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseModel):
     supabase_url: str = ""
     supabase_secret_key: SecretStr = SecretStr("")
+    llm_provider: Literal["ollama"] = "ollama"
+    llm_max_concurrent_requests: int = Field(default=2, ge=1, le=16)
+    llm_queue_timeout_seconds: float = Field(default=10, gt=0, le=120)
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:3b"
     ollama_timeout_seconds: float = Field(default=120, gt=0)
+    ollama_keep_alive: str = Field(default="10m", min_length=1, max_length=32)
+    llm_question_max_tokens: int = Field(default=256, ge=64, le=4096)
+    llm_evaluation_max_tokens: int = Field(default=768, ge=128, le=8192)
+    llm_summary_max_tokens: int = Field(default=1536, ge=128, le=8192)
     cors_origins: list[str] = ["http://localhost:8080", "http://127.0.0.1:8080"]
     whisper_model: str = "base"
     whisper_device: str = "cpu"

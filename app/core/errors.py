@@ -23,7 +23,11 @@ class InterviewConflict(ServiceError):
 
 class AIError(ServiceError):
     status_code = 502
-    message = "Ollama could not produce a valid response. Check the model and try again."
+    message = "The AI service could not produce a valid response. Check the model and try again."
+
+
+class AIBusyError(ServiceError):
+    message = "The AI service is busy. Wait briefly and retry after checking interview state."
 
 
 class AudioError(ServiceError):

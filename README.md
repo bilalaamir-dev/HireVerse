@@ -56,6 +56,34 @@ For text-only development, install `-e ".[dev]"`; audio packages are imported la
 Whisper's first use downloads its model unless `WHISPER_MODEL` points to an existing
 local model directory. Edge TTS and hosted Supabase require internet access.
 
+## Ollama testing and request limits
+
+`LLM_PROVIDER=ollama` is currently the only supported provider. `AIService` owns interview
+prompts and validation contracts; `app/services/llm_provider.py` owns the provider transport.
+Both the API and realtime worker use this factory. Gemini can be added later without changing
+the Unity API contract; setting `LLM_PROVIDER=gemini` currently fails configuration validation.
+
+The defaults in `.env.example` limit each provider instance to two in-flight model requests.
+A request waiting more than `LLM_QUEUE_TIMEOUT_SECONDS=10` for a slot fails with HTTP 503.
+This limit is per process: multiple API processes and LiveKit jobs can still issue requests
+concurrently. It does not implement distributed locking or deduplicate answer computation.
+
+`OLLAMA_KEEP_ALIVE=10m` requests that the model remain loaded between turns. Output budgets
+are separately configurable for questions (256 tokens), evaluations (768), and reports (1536).
+These are starting values for testing, not measured performance guarantees. Token-limited or
+invalid JSON responses fail safely without committing a partial answer; raise the relevant
+budget if representative responses are being cut off. Existing request timeouts still apply.
+
+New main questions receive excerpts from the latest four answers and their evaluations, plus
+previous-question excerpts and covered topics. Full answers remain in persisted history.
+Follow-up evaluation also receives the original main question. Summary input still uses the
+complete interview history; long-session context-window tuning remains future work.
+
+The `app.services.llm_provider` logger emits INFO-level queue and total request durations,
+task schema, and outcome. Enable that logger in your application's logging configuration to
+collect these measurements. It does not log prompts, transcripts, model output, or secrets.
+These timings cover AI calls, not the complete microphone-to-playback latency.
+
 ## API contract
 
 | Method | Route | Request / result |

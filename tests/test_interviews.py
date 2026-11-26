@@ -194,3 +194,37 @@ def test_stale_revision_cannot_overwrite_a_saved_answer(backend):
         pass
     else:
         raise AssertionError("A stale write must fail")
+
+
+def test_concurrent_summary_requests_return_the_persisted_winner(backend):
+    import asyncio
+
+    client, repo, ai, _ = backend
+    session = start(client, total_questions=1)
+    assert answer(client, session).status_code == 200
+    original_summarize = ai.summarize
+
+    async def run():
+        arrived = 0
+        both_arrived = asyncio.Event()
+
+        async def competing_summaries(interview):
+            nonlocal arrived
+            arrived += 1
+            ordinal = arrived
+            if arrived == 2:
+                both_arrived.set()
+            await asyncio.wait_for(both_arrived.wait(), timeout=2)
+            result = await original_summarize(interview)
+            result.feedback = f"Report {ordinal}"
+            return result
+
+        ai.summarize = competing_summaries
+        service = client.app.state.interviews
+        first, second = await asyncio.gather(
+            service.summary(UUID(session["id"])), service.summary(UUID(session["id"]))
+        )
+        persisted = (await repo.get(UUID(session["id"]))).session.summary
+        assert first == second == persisted
+
+    asyncio.run(run())
